@@ -1,0 +1,28 @@
+# ~/.config/tc/config.toml
+# `palette` = the active scheme; every [[target]] renders through it on `tc build`.
+palette = "ghostty-dark"
+
+# shell env vars + the OSC repaint block (sourced from ~/.config/zsh/.zshrc)
+[[target]]
+template = "shell.sh"
+output   = "~/.config/tc/.tc"
+
+# k9s skin
+[[target]]
+template = "k9s.yaml"
+output   = "~/.config/k9s/skins/tc.yaml"
+
+# btop theme
+[[target]]
+template = "btop.theme"
+output   = "~/.config/btop/themes/tc.theme"
+
+# delta (git diff pager) - included from ~/.gitconfig
+[[target]]
+template = "delta.conf"
+output   = "~/.config/delta/config"
+
+# pi coding agent theme (hot-reloads)
+[[target]]
+template = "pi.json"
+output   = "~/.pi/agent/themes/tc.json"

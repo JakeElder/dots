@@ -10,3 +10,11 @@ zsh/.zcompdump
 btop/themes/tc.theme
 delta/config
 k9s/skins/tc.yaml
+
+# Local tool state
+homebrew/trust.json.lock
+scw/
+pi/
+herdr/sessions/
+herdr/release-notes.json
+herdr/.plugins.lock
