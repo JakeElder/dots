@@ -17,7 +17,7 @@ vim.opt.rtp:prepend(lazypath)
 require("lazy").setup({
   spec = { { import = "plugins" } },
   change_detection = { notify = false },
-  checker = { enabled = true, notify = false, frequency = 90 },
+  checker = { enabled = true, notify = false, frequency = 86400 },
 })
 
 vim.keymap.set("n", "<leader>i", "<cmd>Lazy<cr>", { desc = "Lazy" })

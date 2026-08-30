@@ -1,5 +1,5 @@
 return {
-  "echasnovski/mini.bufremove",
+  "nvim-mini/mini.bufremove",
   keys = function()
     local del = function()
       require("mini.bufremove").delete()

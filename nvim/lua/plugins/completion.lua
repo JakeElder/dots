@@ -9,7 +9,18 @@ return {
       ["<C-n>"] = { "show", "select_next", "fallback" },
       ["<C-y>"] = { "select_and_accept", "show", "select_next" },
       ["<Esc>"] = { "cancel", "fallback" },
-      ["<Tab>"] = { "snippet_forward", "fallback" },
+      ["<Tab>"] = {
+        "snippet_forward",
+        function()
+          if vim.fn.maparg("<Plug>(emmet-expand-abbr)", "i") ~= "" and vim.fn["emmet#isExpandable"]() == 1 then
+            local keys = vim.api.nvim_replace_termcodes("<Plug>(emmet-expand-abbr)", true, true, true)
+            vim.api.nvim_feedkeys(keys, "", true)
+            return true
+          end
+          return false
+        end,
+        "fallback",
+      },
       ["<C-d>"] = { "scroll_documentation_down", "fallback" },
       ["<C-u>"] = { "scroll_documentation_up", "fallback" },
       ["<M-j>"] = { "scroll_documentation_down", "fallback" },

@@ -19,17 +19,16 @@ return {
     "WhoIsSethDaniel/mason-tool-installer.nvim",
     dependencies = { "williamboman/mason.nvim" },
     opts = {
-      ensure_installed = { "stylua", "prettier", "shfmt" },
+      ensure_installed = { "stylua", "prettier", "shfmt", "tsgo" },
     },
   },
   {
     "williamboman/mason-lspconfig.nvim",
     dependencies = { "williamboman/mason.nvim" },
     opts = {
+      automatic_enable = { exclude = { "tsgo" } },
       ensure_installed = {
-        "ts_ls",
         "lua_ls",
-        "emmet_ls",
         "html",
         "cssls",
         "jsonls",
@@ -61,9 +60,8 @@ return {
           },
         },
       })
-      vim.lsp.enable("ts_ls")
+      vim.lsp.enable("tsc")
       vim.lsp.enable("lua_ls")
-      vim.lsp.enable("emmet_ls")
       vim.lsp.enable("html")
       vim.lsp.enable("cssls")
       vim.lsp.enable("jsonls")
@@ -81,7 +79,9 @@ return {
       vim.keymap.set("n", "<leader>r", vim.lsp.buf.rename, { desc = "Rename symbol" })
       vim.keymap.set("n", "<leader>a", vim.lsp.buf.code_action, { desc = "Code action" })
       vim.keymap.set("n", "gd", vim.lsp.buf.definition, { desc = "Go to definition" })
-      vim.keymap.set("n", "gR", "<cmd>Telescope lsp_references<cr>", { desc = "Go to references" })
+      vim.keymap.set("n", "gR", function()
+        Snacks.picker.lsp_references()
+      end, { desc = "Go to references" })
       vim.keymap.set("n", "<leader>d", function()
         local diag = vim.diagnostic.get_next({ cursor_position = vim.api.nvim_win_get_cursor(0) })
         if diag then

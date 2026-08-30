@@ -1,5 +1,5 @@
 return {
-  "echasnovski/mini.surround",
+  "nvim-mini/mini.surround",
   event = "VeryLazy",
   keys = {
     { "S", "gs", mode = "x", remap = true, desc = "Surround" },

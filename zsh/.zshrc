@@ -48,8 +48,13 @@ setopt hist_find_no_dups
 bindkey "^K" up-history
 bindkey "^J" down-history
 
-# completions
-autoload -Uz compinit && compinit
+# completions - full audit only when the dump is missing or >20h old
+autoload -Uz compinit
+if [[ -n ~/.config/zsh/.zcompdump(#qNmh-20) ]]; then
+  compinit -C
+else
+  compinit
+fi
 
 # homebrew
 for p in /opt/homebrew /usr/local /home/linuxbrew/.linuxbrew; do
@@ -146,12 +151,3 @@ ssh() {
 
 # bun completions
 [ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
-
-# google cloud sdk
-[ -s "$HOME/google-cloud-sdk/path.zsh.inc" ] && source "$HOME/google-cloud-sdk/path.zsh.inc"
-[ -s "$HOME/google-cloud-sdk/completion.zsh.inc" ] && source "$HOME/google-cloud-sdk/completion.zsh.inc"
-
-# nvm
-export NVM_DIR="$HOME/.nvm"
-[ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && source "/opt/homebrew/opt/nvm/nvm.sh"
-[ -s "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm" ] && source "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm"
