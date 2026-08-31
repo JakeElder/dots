@@ -31,7 +31,6 @@ return {
       "hcl",
     })
 
-    -- Highlighting and indentation are now built into Neovim 0.12
     vim.api.nvim_create_autocmd("FileType", {
       callback = function()
         if pcall(vim.treesitter.start) then
@@ -40,48 +39,7 @@ return {
       end,
     })
 
-    -- Incremental selection (removed from nvim-treesitter, manual implementation)
-    local sel_stack = {}
-
-    local function select_node(node)
-      local sr, sc, er, ec = node:range()
-      if ec > 0 then
-        vim.cmd(string.format("normal! \27%dG%d|v%dG%d|", sr + 1, sc + 1, er + 1, ec))
-      else
-        vim.cmd(string.format("normal! \27%dG%d|v%dG$", sr + 1, sc + 1, er))
-      end
-    end
-
-    vim.keymap.set("n", "*", function()
-      local node = vim.treesitter.get_node()
-      if not node then
-        return
-      end
-      sel_stack = { node }
-      select_node(node)
-    end, { desc = "Init treesitter selection" })
-
-    vim.keymap.set("x", "*", function()
-      if #sel_stack == 0 then
-        return
-      end
-      local parent = sel_stack[#sel_stack]:parent()
-      if not parent then
-        return
-      end
-      table.insert(sel_stack, parent)
-      select_node(parent)
-    end, { desc = "Expand treesitter selection" })
-
-    vim.keymap.set("x", "_", function()
-      if #sel_stack <= 1 then
-        return
-      end
-      table.remove(sel_stack)
-      select_node(sel_stack[#sel_stack])
-    end, { desc = "Shrink treesitter selection" })
-
-    -- Textobjects
+    -- textobjects
     require("nvim-treesitter-textobjects").setup({
       select = {
         lookahead = true,
@@ -138,46 +96,84 @@ return {
       end, { desc = desc })
     end
 
+    -- function
     move_next("]f", "@function.outer", "Next function")
-    move_next("]a", "@assignment.outer", "Next assignment")
-    move_next("]g", "@argument.outer", "Next argument")
-    move_next("]k", "@assignment.lhs", "Next key")
-    move_next("]v", "@assignment.rhs", "Next value")
-    move_next("]d", "@type.outer", "Next definition/type")
-    move_next("]r", "@return.outer", "Next return")
-    move_next("]c", "@call.outer", "Next call")
-    move_next("]/", "@comment.outer", "Next comment")
-    move_next("]i", "@import.outer", "Next import")
-    move_next("]e", "@export.outer", "Next export")
-    move_next("]h", "@heading.outer", "Next heading")
-    move_next("].", "@element.outer", "Next element")
-    move_next("]s", "@source.outer", "Next source/string")
-    move_next("]l", "@loop.outer", "Next loop")
-    move_next("]b", "@conditional.outer", "Next conditional")
-    move_next("]q", "@string.outer", "Next string")
-    move_next("]x", "@regex.outer", "Next regex")
-    move_next("]t", "@tag", "Next tag")
-    move_next("]p", "@parameter.outer", "Next parameter")
-
     move_prev("[f", "@function.outer", "Previous function")
+
+    -- assignment
+    move_next("]a", "@assignment.outer", "Next assignment")
     move_prev("[a", "@assignment.outer", "Previous assignment")
+
+    -- argument
+    move_next("]g", "@argument.outer", "Next argument")
     move_prev("[g", "@argument.outer", "Previous argument")
+
+    -- assignment key (lhs)
+    move_next("]k", "@assignment.lhs", "Next key")
     move_prev("[k", "@assignment.lhs", "Previous key")
+
+    -- assignment value (rhs)
+    move_next("]v", "@assignment.rhs", "Next value")
     move_prev("[v", "@assignment.rhs", "Previous value")
+
+    -- type definition
+    move_next("]d", "@type.outer", "Next definition/type")
     move_prev("[d", "@type.outer", "Previous definition/type")
+
+    -- return statement
+    move_next("]r", "@return.outer", "Next return")
     move_prev("[r", "@return.outer", "Previous return")
+
+    -- function call
+    move_next("]c", "@call.outer", "Next call")
     move_prev("[c", "@call.outer", "Previous call")
+
+    -- comment
+    move_next("]/", "@comment.outer", "Next comment")
     move_prev("[/", "@comment.outer", "Previous comment")
+
+    -- import
+    move_next("]i", "@import.outer", "Next import")
     move_prev("[i", "@import.outer", "Previous import")
+
+    -- export
+    move_next("]e", "@export.outer", "Next export")
     move_prev("[e", "@export.outer", "Previous export")
+
+    -- heading (markdown)
+    move_next("]h", "@heading.outer", "Next heading")
     move_prev("[h", "@heading.outer", "Previous heading")
+
+    -- element (yaml/json)
+    move_next("].", "@element.outer", "Next element")
     move_prev("[.", "@element.outer", "Previous element")
+
+    -- source block / string
+    move_next("]s", "@source.outer", "Next source/string")
     move_prev("[s", "@source.outer", "Previous source/string")
+
+    -- loop
+    move_next("]l", "@loop.outer", "Next loop")
     move_prev("[l", "@loop.outer", "Previous loop")
+
+    -- conditional (b for branch)
+    move_next("]b", "@conditional.outer", "Next conditional")
     move_prev("[b", "@conditional.outer", "Previous conditional")
+
+    -- string
+    move_next("]q", "@string.outer", "Next string")
     move_prev("[q", "@string.outer", "Previous string")
+
+    -- regex
+    move_next("]x", "@regex.outer", "Next regex")
     move_prev("[x", "@regex.outer", "Previous regex")
+
+    -- tag (html/xml)
+    move_next("]t", "@tag", "Next tag")
     move_prev("[t", "@tag", "Previous tag")
+
+    -- parameter
+    move_next("]p", "@parameter.outer", "Next parameter")
     move_prev("[p", "@parameter.outer", "Previous parameter")
 
     local ts_repeat = require("nvim-treesitter-textobjects.repeatable_move")
@@ -195,7 +191,7 @@ return {
       vim.fn.search("[^\\x00-\\x7F]", "bW")
     end)
 
-    -- Unicode chars
+    -- unicode chars
     vim.keymap.set({ "n", "x", "o" }, "]u", next_non_ascii, { desc = "Next non-ASCII", silent = true })
     vim.keymap.set({ "n", "x", "o" }, "[u", prev_non_ascii, { desc = "Prev non-ASCII", silent = true })
   end,

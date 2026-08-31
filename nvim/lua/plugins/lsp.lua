@@ -46,6 +46,7 @@ return {
     config = function()
       local capabilities = require("blink.cmp").get_lsp_capabilities()
       vim.lsp.config("*", { capabilities = capabilities })
+      vim.lsp.document_color.enable(false)
       vim.lsp.config("lua_ls", {
         settings = {
           Lua = {
@@ -75,7 +76,7 @@ return {
       vim.keymap.set("n", "<C-k>", function()
         vim.diagnostic.jump({ count = -1, float = true })
       end)
-      vim.keymap.set("i", "<C-s>", vim.lsp.buf.signature_help)
+      vim.keymap.set({ "n", "i" }, "<C-s>", vim.lsp.buf.signature_help)
       vim.keymap.set("n", "<leader>r", vim.lsp.buf.rename, { desc = "Rename symbol" })
       vim.keymap.set("n", "<leader>a", vim.lsp.buf.code_action, { desc = "Code action" })
       vim.keymap.set("n", "gd", vim.lsp.buf.definition, { desc = "Go to definition" })

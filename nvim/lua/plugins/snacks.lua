@@ -80,6 +80,13 @@ return {
       desc = "Document symbols",
     },
     {
+      "<leader>m",
+      function()
+        require("layouts").pick()
+      end,
+      desc = "Module layout (story|tsx|css)",
+    },
+    {
       "<leader>S",
       function()
         Snacks.picker.lsp_workspace_symbols()

@@ -38,6 +38,16 @@ opt.clipboard:append("unnamedplus")
 opt.splitright = true
 opt.splitbelow = true
 
+-- hidden chars
+opt.listchars = {
+  tab = " ",
+  space = "·",
+  trail = "•",
+  eol = "",
+  nbsp = "␣",
+}
+
+-- undo stuff
 vim.opt.undodir = os.getenv("HOME") .. "/.cache/nvim/undodir"
 vim.opt.undofile = true
 

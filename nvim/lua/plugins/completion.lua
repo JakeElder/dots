@@ -7,7 +7,11 @@ return {
     keymap = {
       preset = "default",
       ["<C-n>"] = { "show", "select_next", "fallback" },
-      ["<C-y>"] = { "select_and_accept", "show", "select_next" },
+      ["<C-y>"] = {
+        function(cmp)
+          return cmp.select_and_accept({ force = true })
+        end,
+      },
       ["<Esc>"] = { "cancel", "fallback" },
       ["<Tab>"] = {
         "snippet_forward",
@@ -19,25 +23,15 @@ return {
           end
           return false
         end,
+        function(cmp)
+          return cmp.accept({ force = true })
+        end,
         "fallback",
       },
       ["<C-d>"] = { "scroll_documentation_down", "fallback" },
       ["<C-u>"] = { "scroll_documentation_up", "fallback" },
       ["<M-j>"] = { "scroll_documentation_down", "fallback" },
       ["<M-k>"] = { "scroll_documentation_up", "fallback" },
-      ["<C-e>"] = {
-        function(cmp)
-          if cmp.is_menu_visible() then
-            return cmp.select_and_accept()
-          else
-            cmp.show()
-            vim.schedule(function()
-              cmp.select_and_accept()
-            end)
-            return true
-          end
-        end,
-      },
     },
     sources = {
       default = { "lsp", "path", "snippets", "buffer" },
