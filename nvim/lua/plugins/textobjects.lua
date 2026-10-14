@@ -48,18 +48,6 @@ return {
       desc = "Indentation",
     },
     {
-      "aq",
-      '<cmd>lua require("various-textobjs").anyQuote("outer")<CR>',
-      mode = { "o", "x" },
-      desc = "Any quote",
-    },
-    {
-      "iq",
-      '<cmd>lua require("various-textobjs").anyQuote("inner")<CR>',
-      mode = { "o", "x" },
-      desc = "Any quote",
-    },
-    {
       "au",
       '<cmd>lua require("various-textobjs").url()<CR>',
       mode = { "o", "x" },

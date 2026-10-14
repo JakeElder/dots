@@ -1,5 +1,6 @@
 -- Component layout picker: replaces the current tab's windows with a 3-way
 -- split (story | component | css module) driven by .projections.json.
+-- <c-t> opens the trio in a new tab named after the component.
 -- Entries with "type": "component" define the trio: the globbed file is the
 -- component; its "alternate" paths ending in .stories. and .module.css are the
 -- sides. Globs use vim semantics ("*" is single-level, not projectionist's "**/*");
@@ -87,6 +88,18 @@ function M.open_trio(item)
   vim.cmd("wincmd =")
 end
 
+local function open_in_tab(picker, item)
+  picker:close()
+  if not item then
+    return
+  end
+  vim.cmd("tabnew")
+  M.open_trio(item)
+  pcall(function()
+    require("tabby.feature.tab_name").set(0, item.text)
+  end)
+end
+
 function M.pick()
   local root = vim.fs.root(0, ".projections.json") or vim.fn.getcwd()
   local items, err = M.collect(root)
@@ -106,6 +119,11 @@ function M.pick()
         M.open_trio(item)
       end
     end,
+    actions = { open_in_tab = open_in_tab },
+    win = {
+      input = { keys = { ["<c-t>"] = { "open_in_tab", mode = { "n", "i" } } } },
+      list = { keys = { ["<c-t>"] = { "open_in_tab", mode = { "n", "i" } } } },
+    },
   })
 end
 

@@ -25,6 +25,7 @@ return {
       "markdown",
       "markdown_inline",
       "bash",
+      "git_config",
       "helm",
       "gotmpl",
       "terraform",
@@ -54,19 +55,28 @@ return {
     })
 
     local ts_select = require("nvim-treesitter-textobjects.select")
-    local function sel(lhs, query, desc)
+    local function sel(lhs, query, desc, fallback)
       vim.keymap.set({ "x", "o" }, lhs, function()
-        ts_select.select_textobject(query, "textobjects")
+        local queries = type(query) == "table" and query or { query }
+        local lang = vim.treesitter.language.get_lang(vim.bo.filetype) or vim.bo.filetype
+        local tq = vim.treesitter.query.get(lang, "textobjects")
+        for _, q in ipairs(queries) do
+          if tq and vim.list_contains(tq.captures, q:sub(2)) then
+            return ts_select.select_textobject(q, "textobjects")
+          end
+        end
+        if fallback then
+          fallback()
+        end
       end, { desc = desc })
     end
 
     sel("aa", "@assignment.outer", "Assignment")
-    sel("ia", "@assignment.outer", "Assignment")
+    sel("ia", "@assignment.inner", "Assignment (inner)")
     sel("ag", "@argument.outer", "Argument")
-    sel("ig", "@argument.outer", "Argument")
-    sel("av", "@assignment.rhs", "Assignment value")
     sel("iv", "@assignment.rhs", "Assignment value")
     sel("ik", "@assignment.lhs", "Assignment key")
+    sel("ad", { "@type.outer", "@rule.outer" }, "Definition/Rule")
     sel("af", "@function.outer", "Function")
     sel("if", "@function.inner", "Function body")
     sel("ar", "@return.outer", "Return statement")
@@ -74,15 +84,20 @@ return {
     sel("ac", "@call.outer", "Call")
     sel("ic", "@call.inner", "Call arguments")
     sel("a/", "@comment.outer", "Comment")
+    sel("i/", "@comment.inner", "Comment content")
     sel("ah", "@heading.outer", "Heading")
     sel("a.", "@element.outer", "Element")
-    sel("i.", "@element.outer", "Element")
     sel("ax", "@regex.outer", "Regex")
-    sel("ix", "@regex.outer", "Regex")
-    sel("as", "@source.outer", "Source/String")
-    sel("is", "@source.inner", "Source content")
+    sel("ix", "@regex.inner", "Regex pattern")
     sel("al", "@loop.outer", "Loop")
     sel("il", "@loop.inner", "Loop body")
+    sel("aq", "@string.outer", "Around string", function()
+      require("various-textobjs").anyQuote("outer")
+    end)
+    sel("iq", "@string.inner", "Inside string", function()
+      require("various-textobjs").anyQuote("inner")
+    end)
+    sel("in", "@number.inner", "Number")
 
     local ts_move = require("nvim-treesitter-textobjects.move")
     local function move_next(lhs, query, desc)
@@ -116,9 +131,9 @@ return {
     move_next("]v", "@assignment.rhs", "Next value")
     move_prev("[v", "@assignment.rhs", "Previous value")
 
-    -- type definition
-    move_next("]d", "@type.outer", "Next definition/type")
-    move_prev("[d", "@type.outer", "Previous definition/type")
+    -- type definition / css rule
+    move_next("]d", { "@type.outer", "@rule.outer" }, "Next definition")
+    move_prev("[d", { "@type.outer", "@rule.outer" }, "Previous definition")
 
     -- return statement
     move_next("]r", "@return.outer", "Next return")
@@ -148,10 +163,6 @@ return {
     move_next("].", "@element.outer", "Next element")
     move_prev("[.", "@element.outer", "Previous element")
 
-    -- source block / string
-    move_next("]s", "@source.outer", "Next source/string")
-    move_prev("[s", "@source.outer", "Previous source/string")
-
     -- loop
     move_next("]l", "@loop.outer", "Next loop")
     move_prev("[l", "@loop.outer", "Previous loop")
@@ -175,6 +186,9 @@ return {
     -- parameter
     move_next("]p", "@parameter.outer", "Next parameter")
     move_prev("[p", "@parameter.outer", "Previous parameter")
+    -- number
+    move_next("]n", "@number.inner", "Next number")
+    move_prev("[n", "@number.inner", "Previous number")
 
     local ts_repeat = require("nvim-treesitter-textobjects.repeatable_move")
     vim.keymap.set({ "n", "x", "o" }, ";", ts_repeat.repeat_last_move)

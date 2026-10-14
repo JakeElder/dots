@@ -16,6 +16,7 @@ opt.cursorline = true
 opt.termguicolors = true
 opt.signcolumn = "no"
 opt.laststatus = 3
+opt.shortmess:append("W") -- drop the "written" text on :w
 
 -- tabs & indentation
 opt.tabstop = 2

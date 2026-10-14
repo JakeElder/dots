@@ -40,22 +40,6 @@
 ; Export clause (the { foo, bar } part)
 (export_clause) @export.inner
 
-; Import/Export source (the 'module' or "path" part after from)
-(import_statement
-  source: (string) @source.outer)
-
-(export_statement
-  source: (string) @source.outer)
-
-; Import/Export source content (without quotes)
-(import_statement
-  source: (string
-    (string_fragment) @source.inner))
-
-(export_statement
-  source: (string
-    (string_fragment) @source.inner))
-
 ; Call arguments
 (arguments
   (_) @argument.outer)

@@ -30,6 +30,9 @@ return {
 
       ls.config.set_config({
         store_selection_keys = "<Tab>",
+        -- deactivate a snippet once the cursor leaves its region, so Tab
+        -- doesn't jump back into finished expansions (snippet_forward is first in blink's chain)
+        region_check_events = "CursorMoved,CursorMovedI",
       })
 
       local if_snippet = s("if", {
@@ -120,6 +123,14 @@ return {
         aaf_snippet,
         cd_snippet,
         cl_snippet,
+      })
+
+      ls.add_snippets("css", {
+        s("v", {
+          t("var(--"),
+          i(1),
+          t(")"),
+        }),
       })
 
       ls.add_snippets("typescriptreact", {

@@ -19,6 +19,7 @@ keymap.set("n", "<M-l>", function()
   utils.tmux_navigate("l")
 end, { desc = "Navigate right" })
 keymap.set("n", "<leader>q", "<cmd>quit<cr>", { desc = "Close window", silent = true })
+keymap.set("n", "<leader><leader>q", "<cmd>qall!<cr>", { desc = "Close all windows", silent = true })
 
 -- increment/decrement numbers
 keymap.set("n", "<leader>k", "<C-a>", { desc = "Increment number" })
@@ -43,9 +44,10 @@ keymap.set("n", "<leader>0", "<cmd>call setqflist([])<cr>", { desc = "Clear quic
 
 -- write
 keymap.set("n", "<leader>w", "<cmd>w<cr>", { desc = "Write file" })
+keymap.set("n", "<leader><leader>w", "<cmd>wall<cr>", { desc = "Write all files" })
 
 -- wrap
-keymap.set("n", "<leader>W", utils.toggle_wrap, { desc = "Toggle line wrap" })
+keymap.set("n", "<leader>~", utils.toggle_wrap, { desc = "Toggle line wrap" })
 
 -- hidden characters
 keymap.set("n", "<leader>.", utils.toggle_list, { desc = "Toggle hidden characters" })
@@ -55,7 +57,7 @@ keymap.set("n", "gp", "`[v`]", { desc = "Select last paste" })
 
 -- reload buffer
 keymap.set("n", "<leader>e", "<cmd>e!<cr>", { desc = "Reload buffer" })
-keymap.set("n", "<leader>E", utils.reload_all_buffers, { desc = "Reload all buffers" })
+keymap.set("n", "<leader><leader>e", utils.reload_all_buffers, { desc = "Reload all buffers" })
 
 -- move lines in visual mode
 keymap.set("v", "<C-j>", ":m '>+1<CR>gv=gv", { desc = "Move lines down", silent = true })

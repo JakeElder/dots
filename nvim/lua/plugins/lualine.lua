@@ -19,9 +19,9 @@ return {
         },
       },
       sections = {
-        lualine_a = {},
+        lualine_a = { "filename" },
         lualine_b = {},
-        lualine_c = { "filename" },
+        lualine_c = {},
         lualine_x = {
           {
             require("lazy.status").updates,

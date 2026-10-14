@@ -2,14 +2,8 @@
 export TERM="xterm-256color"
 [ -s "$HOME/.config/tc/.tc" ] && source "$HOME/.config/tc/.tc"
 
-# prompt
-if [[ $(hostname) == "pi" ]]; then
-  PROMPT='%F{magenta}%f %F{white}%~%f %F{blue}>%f '
-elif [[ $(hostname) == "relay" ]]; then
-  PROMPT='%F{yellow}󰖂%f %F{white}%~%f %F{blue}>%f '
-else
-  PROMPT='%F{white}%~%f %F{blue}>%f '
-fi
+# prompt (HOST_IDENTIFIER set per-host in ~/.zshenv, if at all)
+PROMPT="${HOST_IDENTIFIER:+$HOST_IDENTIFIER }%F{white}%~%f %F{blue}>%f "
 
 # paths
 export XDG_CONFIG_HOME=$HOME/.config

@@ -21,6 +21,19 @@ return {
         input = {
           keys = {
             ["<C-y>"] = { "yank_path", mode = { "i", "n" } },
+            ["<C-u>"] = {
+              function()
+                if vim.fn.mode() == "i" then
+                  vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<C-u>", true, false, true), "n", false)
+                else
+                  local picker = Snacks.picker.get()[1]
+                  if picker then
+                    require("snacks.picker.actions").list_scroll_up(picker)
+                  end
+                end
+              end,
+              mode = { "i", "n" },
+            },
           },
         },
       },
