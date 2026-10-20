@@ -2,6 +2,9 @@
 export TERM="xterm-256color"
 [ -s "$HOME/.config/tc/.tc" ] && source "$HOME/.config/tc/.tc"
 
+# gpg tty
+export GPG_TTY=$(tty)
+
 # prompt (HOST_IDENTIFIER set per-host in ~/.zshenv, if at all)
 PROMPT="${HOST_IDENTIFIER:+$HOST_IDENTIFIER }%F{white}%~%f %F{blue}>%f "
 
@@ -29,6 +32,21 @@ autoload edit-command-line
 zle -N edit-command-line
 bindkey -M vicmd V edit-command-line
 bindkey "^G" edit-command-line
+
+# yanks also land on the system clipboard: pbcopy on macOS, OSC 52
+# elsewhere (tmux set-clipboard forwards it to the outer terminal).
+# base64 wraps at 76 cols on linux, hence the tr.
+vi-yank-clipboard() {
+  zle vi-yank
+  if command -v pbcopy >/dev/null; then
+    print -rn -- "$CUTBUFFER" | pbcopy
+  else
+    printf '\e]52;c;%s\a' "$(print -rn -- "$CUTBUFFER" | base64 | tr -d '\n')"
+  fi
+}
+zle -N vi-yank-clipboard
+bindkey -M vicmd 'y' vi-yank-clipboard
+bindkey -M visual 'y' vi-yank-clipboard
 
 # history
 HISTSIZE=5000
@@ -93,6 +111,26 @@ fi
 if command -v fzf &>/dev/null; then
   source <(fzf --zsh)
   export FZF_CTRL_R_OPTS="--bind=ctrl-y:accept"
+
+  # ^E: fuzzy-search pi agent bash history (~/.pi/bash_history, zsh extended
+  # format). Mirrors fzf-history-widget using fzf --zsh internals above.
+  fzf-pi-history-widget() {
+    local selected
+    setopt localoptions noglobsubst noposixbuiltins pipefail no_aliases no_glob no_sh_glob no_ksharrays extendedglob 2> /dev/null
+    selected="$(__fzf_exec_awk '/^: [0-9]+:[0-9]+;/ { cmd=$0; sub(/^: [0-9]+:[0-9]+;/, "", cmd); if (!seen[cmd]++) printf "%d\t%s\n", ++i, cmd }' ~/.pi/bash_history 2>/dev/null | tail -r |
+      FZF_DEFAULT_OPTS=$(__fzf_defaults "" "-n2..,.. --scheme=history --bind=ctrl-r:toggle-sort ${FZF_CTRL_R_OPTS-} --query=${(qqq)LBUFFER}") \
+      FZF_DEFAULT_OPTS_FILE='' $(__fzfcmd))"
+    local ret=$?
+    if [[ -n $selected ]]; then
+      BUFFER="${selected#*$'\t'}"
+      CURSOR=${#BUFFER}
+    fi
+    zle reset-prompt
+    return $ret
+  }
+  zle -N fzf-pi-history-widget
+  bindkey -M viins '^E' fzf-pi-history-widget
+  bindkey -M vicmd '^E' fzf-pi-history-widget
   export FZF_DEFAULT_OPTS="
     --info=right
     --layout=reverse

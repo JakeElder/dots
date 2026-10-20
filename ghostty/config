@@ -14,7 +14,6 @@ macos-titlebar-style = hidden
 macos-window-shadow = false
 
 # behaviour
-confirm-close-surface = false
 window-inherit-working-directory = false
 
 # cursor
