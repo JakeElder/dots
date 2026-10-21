@@ -90,4 +90,18 @@ function M.tmux_navigate(direction)
   end
 end
 
+function M.insert_random_token()
+  local token = vim.fn.system("LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 32"):gsub("%s+$", "")
+  local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+  local at = math.min(col + 1, #vim.api.nvim_get_current_line())
+  vim.api.nvim_buf_set_text(0, row - 1, at, row - 1, at, { token })
+  vim.api.nvim_win_set_cursor(0, { row, at + #token - 1 })
+end
+
+function M.insert_sh_modeline_above()
+  local row = vim.api.nvim_win_get_cursor(0)[1]
+  vim.api.nvim_buf_set_lines(0, row - 1, row - 1, false, { "# vim: set ft=sh:" })
+  vim.bo.filetype = "sh"
+end
+
 return M

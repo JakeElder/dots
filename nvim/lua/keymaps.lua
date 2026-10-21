@@ -55,6 +55,12 @@ keymap.set("n", "<leader>.", utils.toggle_list, { desc = "Toggle hidden characte
 -- select last paste
 keymap.set("n", "gp", "`[v`]", { desc = "Select last paste" })
 
+-- random token (24 bytes, alnum)
+keymap.set("n", "<leader>#", utils.insert_random_token, { desc = "Insert random token" })
+
+-- sh modeline, pasted above the current line
+keymap.set("n", "<leader>!", utils.insert_sh_modeline_above, { desc = "Insert sh modeline above" })
+
 -- reload buffer
 keymap.set("n", "<leader>e", "<cmd>e!<cr>", { desc = "Reload buffer" })
 keymap.set("n", "<leader><leader>e", utils.reload_all_buffers, { desc = "Reload all buffers" })
