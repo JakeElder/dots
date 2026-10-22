@@ -22,11 +22,15 @@ else
 fi
 
 # cursor reset after every command
-reset_cursor() { printf '\033[?25h\033[0 q'; }
-# reset_cursor() { printf '\u0e1f\u0e31\u0e04\u0e22\u0e39\u0e40\u0e19\u0e2a\u0e42\u0e01'; }
-precmd_functions+=(reset_cursor)
+reset-cursor() { printf '\033[?25h\033[0 q'; }
+# reset-cursor() { printf '\u0e1f\u0e31\u0e04\u0e22\u0e39\u0e40\u0e19\u0e2a\u0e42\u0e01'; }
+precmd_functions+=(reset-cursor)
+
+# check env var
+is-non-empty() { [[ -n "$1" ]]; }
 
 # vi mode
+[[ -t 0 ]] && stty -ixon # free up c-s / c-q from flow control
 bindkey -v
 autoload edit-command-line
 zle -N edit-command-line
@@ -116,7 +120,7 @@ if command -v fzf &>/dev/null; then
   # format). Mirrors fzf-history-widget using fzf --zsh internals above.
   fzf-pi-history-widget() {
     local selected
-    setopt localoptions noglobsubst noposixbuiltins pipefail no_aliases no_glob no_sh_glob no_ksharrays extendedglob 2> /dev/null
+    setopt localoptions noglobsubst noposixbuiltins pipefail no_aliases no_glob no_sh_glob no_ksharrays extendedglob 2>/dev/null
     selected="$(__fzf_exec_awk '/^: [0-9]+:[0-9]+;/ { cmd=$0; sub(/^: [0-9]+:[0-9]+;/, "", cmd); if (!seen[cmd]++) printf "%d\t%s\n", ++i, cmd }' ~/.pi/bash_history 2>/dev/null | tail -r |
       FZF_DEFAULT_OPTS=$(__fzf_defaults "" "-n2..,.. --scheme=history --bind=ctrl-r:toggle-sort ${FZF_CTRL_R_OPTS-} --query=${(qqq)LBUFFER}") \
       FZF_DEFAULT_OPTS_FILE='' $(__fzfcmd))"
@@ -183,3 +187,7 @@ ssh() {
 
 # bun completions
 [ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
+
+# modules
+source ~/.config/zsh/modules/tmux-sockets.zsh
+bindkey '^S' tmux-sockets-widget
