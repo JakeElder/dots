@@ -16,5 +16,15 @@ vim.api.nvim_create_autocmd("VimEnter", {
     vim.opt.undofile = false
     vim.opt.shada = ""
     vim.notify("editing pass file: swap/undo/backup/shada disabled")
+
+    -- pass names the tempfile "<rand>-<entry-path-with-dashes>.txt"; env/*
+    -- entries are KEY=value shells, so set sh highlighting without a
+    -- modeline inside each entry. scheduled: builtin .txt detection runs
+    -- after VimEnter and would overwrite an immediate set.
+    vim.schedule(function()
+      if vim.fn.expand("%:t"):match("%-env%-") then
+        vim.bo.filetype = "sh"
+      end
+    end)
   end,
 })
