@@ -64,14 +64,6 @@ setopt hist_find_no_dups
 bindkey "^K" up-history
 bindkey "^J" down-history
 
-# completions - full audit only when the dump is missing or >20h old
-autoload -Uz compinit
-if [[ -n ~/.config/zsh/.zcompdump(#qNmh-20) ]]; then
-  compinit -C
-else
-  compinit
-fi
-
 # homebrew
 for p in /opt/homebrew /usr/local /home/linuxbrew/.linuxbrew; do
   [[ -x "$p/bin/brew" ]] && eval "$($p/bin/brew shellenv)" && break
@@ -80,6 +72,18 @@ done
 if command -v brew &>/dev/null; then
   BREW_PREFIX="$(brew --prefix)"
   fpath=($BREW_PREFIX/share/zsh/site-functions $fpath)
+fi
+typeset -U fpath
+
+# completions - full audit only when the dump is missing or >20h old.
+# (#q...) qualifiers in [[ ]] need extendedglob; without it the test is a
+# string test and always true, and the dump never regenerates.
+setopt extendedglob
+autoload -Uz compinit
+if [[ -n ~/.config/zsh/.zcompdump(#qNmh-20) ]]; then
+  compinit -C
+else
+  compinit
 fi
 
 # autosuggestions — Homebrew or system package
