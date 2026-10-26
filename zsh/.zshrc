@@ -177,10 +177,12 @@ ssh() {
   return $ret
 }
 
-# smart dot - run ./start if exists, otherwise source
+# smart dot - run ./start or tmuxinator if configured, otherwise source
 .() {
   if [[ $# -eq 0 && -x ./start ]]; then
     ./start
+  elif [[ $# -eq 0 && -f ./.tmuxinator.yml ]]; then
+    tmuxinator .tmuxinator
   else
     builtin source "$@"
   fi
