@@ -1,4 +1,6 @@
 start-at-login = true
+default-root-container-layout = 'accordion'
+default-root-container-orientation = 'vertical'
 accordion-padding = 12
 
 [gaps]
