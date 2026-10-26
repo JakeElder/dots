@@ -7,16 +7,22 @@ tmux-sockets() {
   local list='
     typeset -A repos count_of
     local -a running dead
-    local f s name n max=0
+    local f s name n max=0 line opts
     for f in ~/code/*/.tmuxinator.yml(N); do
-      name=$(grep -m1 "tmux_options:" "$f" | sed -n "s/.*-L \([a-zA-Z0-9._-]*\).*/\1/p")
-      [[ -n "$name" ]] && repos[$name]=1
+      while IFS= read -r line; do
+        [[ "$line" == *tmux_options:* ]] || continue
+        opts=${line#*tmux_options:}
+        [[ "$opts" == *"-L "* ]] || break
+        name=${${opts#*-L }%%[[:space:]]*}
+        [[ -n "$name" ]] && repos[$name]=$f
+        break
+      done < "$f"
     done
     for s in /tmp/tmux-$UID/*(N); do
       name=${s:t}
       [[ "$name" == core || "$name" == home ]] && continue
-      n=$(tmux -L "$name" list-sessions 2>/dev/null | wc -l | tr -d " ")
-      [[ "$n" != "0" ]] || continue
+      n=$(tmux -L "$name" display-message -p "#{server_sessions}" 2>/dev/null) || continue
+      [[ "$n" == <-> && "$n" -gt 0 ]] || continue
       running+=("$name")
       count_of[$name]=$n
     done
@@ -30,29 +36,23 @@ tmux-sockets() {
       printf "\x1b[32m\xe2\x97\x8f\x1b[0m\t%-${max}s\t\x1b[90m%s sessions\x1b[0m\n" "$name" "${count_of[$name]}"
     done
     for name in ${(o)dead}; do
-      printf "\x1b[90m\xe2\x97\x8f\x1b[0m\t%-${max}s\t\n" "$name"
+      printf "\x1b[90m\xe2\x97\x8f\x1b[0m\t%-${max}s\t\t%s\n" "$name" "${repos[$name]}"
     done
   '
-  local line name count
-  line=$(zsh -c "$list" | fzf --ansi \
+  local line name count proj
+  local -a fields fzf_opts
+  [[ -n "$TMUX" ]] && fzf_opts+=(--border=none)
+  line=$(zsh -c "$list" | fzf --ansi "${fzf_opts[@]}" \
     --height="${FZF_TMUX_HEIGHT:-40%}" --min-height=20+ \
-    --delimiter='\t' \
-    --bind="ctrl-z:ignore,ctrl-d:execute-silent(tmux -L \$(echo {2}) kill-server)+reload(zsh -c ${(q)list})") || return
-  name=$(echo "$line" | cut -f2 | sed 's/ *$//')
-  count=$(echo "$line" | cut -f3)
+    --delimiter='\t' --with-nth=1..3 --tabstop=2 \
+    --jump-labels=HIJKLMNOPQRSTUVWXYZ --color=alt-bg:"$TC_BASE" \
+    --bind="tab:jump,jump:accept,ctrl-z:ignore,ctrl-d:execute-silent(tmux -L {2} kill-server)+reload(zsh -c ${(q)list})") || return
+  fields=("${(@ps:\t:)line}")
+  name=${fields[2]%% *}
+  count=$fields[3]
+  proj=$fields[4]
   [[ -n "$name" ]] || return
-
-  # down: find the project that owns this socket
-  local f proj=""
-  if [[ -z "$count" ]]; then
-    for f in ~/code/*/.tmuxinator.yml(N); do
-      if [[ $(grep -m1 "tmux_options:" "$f" | sed -n 's/.*-L \([a-zA-Z0-9._-]*\).*/\1/p') == "$name" ]]; then
-        proj=$f
-        break
-      fi
-    done
-    [[ -n "$proj" ]] || return
-  fi
+  [[ -n "$count" || -n "$proj" ]] || return
 
   if [[ -n "$TMUX" ]]; then
     # starters run post-detach so their attach lands in the real terminal,
@@ -84,4 +84,4 @@ tmux-sockets-widget() {
   BUFFER="tmux-sockets"
   zle accept-line
 }
-[[ -t 0 ]] && zle -N tmux-sockets-widget
+[[ -o interactive && -t 0 ]] && zle -N tmux-sockets-widget
