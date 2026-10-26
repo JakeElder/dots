@@ -194,4 +194,6 @@ ssh() {
 
 # modules
 source ~/.config/zsh/modules/tmux-sockets.zsh
+source ~/.config/zsh/modules/ports.zsh
 bindkey '^S' tmux-sockets-widget
+bindkey '^P' ports-widget
