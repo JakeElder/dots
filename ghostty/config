@@ -26,6 +26,3 @@ cursor-style = block
 # adjust-cell-height = 5%
 # adjust-cursor-height = 5%
 macos-option-as-alt = true
-
-# keybinds
-keybind = shift+enter=text:\x1b\r
