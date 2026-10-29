@@ -55,6 +55,12 @@ keymap.set("n", "<leader>.", utils.toggle_list, { desc = "Toggle hidden characte
 -- select last paste
 keymap.set("n", "gp", "`[v`]", { desc = "Select last paste" })
 
+-- accumulator register
+keymap.set({ "n", "x" }, "gad", '"Ad', { desc = "Append delete to accumulator" })
+keymap.set({ "n", "x" }, "gay", '"Ay', { desc = "Append yank to accumulator" })
+keymap.set("n", "gap", '"ap', { desc = "Paste accumulator" })
+keymap.set("n", "gax", "<cmd>call setreg('a', [], 'l')<cr>", { desc = "Clear accumulator" })
+
 -- random token (24 bytes, alnum)
 keymap.set("n", "<leader>#", utils.insert_random_token, { desc = "Insert random token" })
 
