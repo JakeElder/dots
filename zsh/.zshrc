@@ -2,15 +2,14 @@
 export TERM="xterm-256color"
 [ -s "$HOME/.config/tc/.tc" ] && source "$HOME/.config/tc/.tc"
 
-# gpg tty
-export GPG_TTY=$(tty)
-
 # prompt (HOST_IDENTIFIER set per-host in ~/.zshenv, if at all)
 PROMPT="${HOST_IDENTIFIER:+$HOST_IDENTIFIER }%F{white}%~%f %F{blue}>%f "
 
+# prevent path dupes
+typeset -U path PATH
+
 # paths
 export XDG_CONFIG_HOME=$HOME/.config
-export PATH="$HOME/.local/bin:$HOME/go/bin:$PATH"
 export COLIMA_HOME="$HOME/.colima"
 
 # ls colors
@@ -188,14 +187,14 @@ ssh() {
   fi
 }
 
-# system specific config
-[ -s "$HOME/.zshrc" ] && source "$HOME/.zshrc"
-
-# bun completions
-[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
-
 # modules
 source ~/.config/zsh/modules/tmux-sockets.zsh
 source ~/.config/zsh/modules/ports.zsh
 bindkey '^S' tmux-sockets-widget
 bindkey '^P' ports-widget
+
+# extra paths
+export PATH="$HOME/.local/bin:$HOME/go/bin:$PATH"
+
+# system specific config
+[ -s "$HOME/.zshrc" ] && source "$HOME/.zshrc"
