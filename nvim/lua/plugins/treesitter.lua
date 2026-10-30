@@ -10,6 +10,13 @@ return {
     vim.treesitter.language.register("bash", "zsh")
     vim.treesitter.language.register("markdown", "mdx")
     vim.filetype.add({ extension = { mdx = "mdx" } })
+    vim.filetype.add({
+      extension = {
+        j2 = function(path, _buf)
+          return vim.filetype.match({ filename = path:gsub("%.j2$", "") })
+        end,
+      },
+    })
 
     require("nvim-treesitter").setup()
 
