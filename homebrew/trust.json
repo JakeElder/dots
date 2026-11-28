@@ -1,5 +1,6 @@
 {
   "trustedtaps": [
-    "oven-sh/bun"
+    "oven-sh/bun",
+    "teamookla/speedtest"
   ]
 }

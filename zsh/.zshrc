@@ -2,14 +2,22 @@
 export TERM="xterm-256color"
 [ -s "$HOME/.config/tc/.tc" ] && source "$HOME/.config/tc/.tc"
 
+# allow comments
+setopt INTERACTIVE_COMMENTS
+
 # prompt (HOST_IDENTIFIER set per-host in ~/.zshenv, if at all)
-PROMPT="${HOST_IDENTIFIER:+$HOST_IDENTIFIER }%F{white}%~%f %F{blue}>%f "
+# PROMPT_EXTRA: optional render-time segment supplied by ~/.zshrc
+# (prompt_subst re-expands per prompt, unlike HOST_IDENTIFIER's one-shot)
+setopt prompt_subst
+typeset -g PROMPT_EXTRA=""
+PROMPT="${HOST_IDENTIFIER:+$HOST_IDENTIFIER }\${PROMPT_EXTRA}%F{white}%~%f %F{blue}>%f "
 
 # prevent path dupes
 typeset -U path PATH
 
 # paths
-export XDG_CONFIG_HOME=$HOME/.config
+export XDG_CONFIG_HOME="$HOME/.config"
+export XDG_STATE_HOME="$HOME/.local/state"
 export COLIMA_HOME="$HOME/.colima"
 
 # ls colors
